@@ -1,3 +1,5 @@
+package scenariotests;
+
 import fr.isep.auditlog.Auditor;
 import fr.isep.auditlog.LogServer;
 import fr.isep.auditlog.MerkleTree;
@@ -12,7 +14,7 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 
-/** 场景 3：分别用 5、6、7 条记录建树，并检查各自的首、中、末记录。 */
+/** Builds trees of five, six, and seven events and checks three positions in each. */
 public class Scenario3NonPowerOfTwo {
     public static void main(String[] args) throws Exception {
         System.out.println("============================================================");
@@ -27,7 +29,7 @@ public class Scenario3NonPowerOfTwo {
         int passedChecks = 0;
         for (int size = 5; size <= 7; size++) {
             System.out.println("\n================ " + size + "-EVENT LOG ================");
-            Path ledger = Path.of("scenario-tests/ledgers/events" + size + ".txt");
+            Path ledger = Path.of("ledgers/events" + size + ".txt");
             List<String> events = Files.readAllLines(ledger, StandardCharsets.UTF_8);
             MerkleTree tree = MerkleTree.build(events);
             LogServer server = new LogServer(ledger);
@@ -77,7 +79,7 @@ public class Scenario3NonPowerOfTwo {
         System.out.println("Event index (one-based): " + index + "; content: \"" + event + "\"");
         System.out.println("LogServer.genPath(" + index + ") returned " + path.size() + " sibling hashes.");
 
-        // 从树上取范围只用于讲解；实际证明来自 server.genPath(index)。
+        // Use the tree to label the sibling ranges in the console trace.
         List<MerkleTree> siblings = new ArrayList<>();
         MerkleTree node = tree;
         while (!node.isLeaf()) {

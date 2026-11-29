@@ -1,3 +1,5 @@
+package scenariotests;
+
 import fr.isep.auditlog.Auditor;
 import fr.isep.auditlog.LogServer;
 
@@ -19,7 +21,7 @@ public class Scenario4AppendAndConsistency {
         System.out.println("SCENARIO 4 - APPEND AND VERIFY CONSISTENCY");
         System.out.println("============================================================");
 
-        Path source = Path.of("scenario-tests/ledgers/events5.txt");
+        Path source = Path.of("ledgers/events5.txt");
         Path ledger = Files.createTempFile("scenario4-ledger-", ".txt");
         try {
             Files.copy(source, ledger, StandardCopyOption.REPLACE_EXISTING);

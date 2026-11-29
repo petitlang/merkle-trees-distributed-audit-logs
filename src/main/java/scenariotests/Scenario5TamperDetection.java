@@ -1,3 +1,5 @@
+package scenariotests;
+
 import fr.isep.auditlog.Auditor;
 import fr.isep.auditlog.LogServer;
 
@@ -18,7 +20,7 @@ public class Scenario5TamperDetection {
         System.out.println("SCENARIO 5 - DETECT A CHANGED LEDGER EVENT");
         System.out.println("============================================================");
 
-        Path source = Path.of("scenario-tests/ledgers/events8.txt");
+        Path source = Path.of("ledgers/events8.txt");
         Path ledger = Files.createTempFile("scenario5-ledger-", ".txt");
         try {
             Files.copy(source, ledger, StandardCopyOption.REPLACE_EXISTING);

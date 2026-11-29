@@ -10,7 +10,7 @@ with one event per line. See the [sample ledger](examples/ledger.txt).
 - `LogServer` appends single events or batches and generates proofs.
 - `Auditor` checks event membership and verifies that a new log extends an older checkpoint.
 
-The gRPC deployment is planned as a bonus.
+This version runs locally. Network deployment is optional for the lab.
 
 ## Build and test
 
@@ -26,18 +26,27 @@ The Cucumber report is at `target/cucumber/report.html`.
 
 ## Run the video demos
 
-Run the chosen command from the repository root in PowerShell. The script
-uses JDK 17 on `PATH` and compiles the demo dependencies without Maven.
+The five demo classes are in the `scenariotests` package under `src/main/java`.
+In IntelliJ IDEA, use JDK 17, set the run configuration's **Working directory**
+to `$PROJECT_DIR$` (the repository root), and run the chosen class's `main` method.
+The sample logs are in the root-level `ledgers/` directory.
 
-| Command | Demonstrates |
+| Class | Demonstrates |
 | --- | --- |
-| `./scenario-tests/run.ps1 1` | Build the eight-event tree and check the two-event root. |
-| `./scenario-tests/run.ps1 2` | Verify the first, middle, and last events. |
-| `./scenario-tests/run.ps1 3` | Build and verify logs of 5, 6, and 7 events. |
-| `./scenario-tests/run.ps1 4` | Append one event and then a batch, verifying both extensions. |
-| `./scenario-tests/run.ps1 5` | Verify an event, edit it, and show that verification fails. |
+| `Scenario1TreeConstruction` | Build the eight-event tree and check the two-event root. |
+| `Scenario2ValidMembership` | Verify the first, middle, and last events. |
+| `Scenario3NonPowerOfTwo` | Build and verify logs of 5, 6, and 7 events. |
+| `Scenario4AppendAndConsistency` | Append one event and then a batch, verifying both extensions. |
+| `Scenario5TamperDetection` | Verify an event, edit it, and show that verification fails. |
 
-See the [demo guide](scenario-tests/README.md) for expected output and recording tips.
+After a Maven build, you can also run a demo by its fully qualified class name:
+
+```powershell
+java --class-path target/classes scenariotests.Scenario1TreeConstruction
+```
+
+Each scenario prints `SCENARIO N PASSED` when all its checks pass. Scenarios 4
+and 5 edit temporary copies of the ledgers, so the samples can be reused for recording.
 
 ## Further reading
 

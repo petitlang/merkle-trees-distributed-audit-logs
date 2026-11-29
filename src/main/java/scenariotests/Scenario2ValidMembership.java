@@ -1,3 +1,5 @@
+package scenariotests;
+
 import fr.isep.auditlog.Auditor;
 import fr.isep.auditlog.LogServer;
 import fr.isep.auditlog.MerkleTree;
@@ -12,14 +14,14 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 
-/** 场景 2：分别验证八条记录中的第一条、中间一条和最后一条。 */
+/** Checks the first, middle, and last events in the eight-event log. */
 public class Scenario2ValidMembership {
     public static void main(String[] args) throws Exception {
         System.out.println("============================================================");
         System.out.println("SCENARIO 2 - VALID MEMBERSHIP: FIRST, MIDDLE AND LAST");
         System.out.println("============================================================");
 
-        Path ledger = Path.of("scenario-tests/ledgers/events8.txt");
+        Path ledger = Path.of("ledgers/events8.txt");
         List<String> events = Files.readAllLines(ledger, StandardCharsets.UTF_8);
         LogServer server = new LogServer(ledger);
         MerkleTree tree = MerkleTree.build(events);
@@ -53,7 +55,7 @@ public class Scenario2ValidMembership {
         System.out.println("Event index (one-based): " + index + "; content: \"" + event + "\"");
         System.out.println("LogServer.genPath(" + index + ") returned " + path.size() + " sibling hashes.");
 
-        // 只为讲解标注兄弟节点的范围；正式 Auditor 不需要整棵树。
+        // Use the tree to label the sibling ranges in the console trace.
         List<MerkleTree> siblings = new ArrayList<>();
         MerkleTree node = tree;
         while (!node.isLeaf()) {
@@ -65,7 +67,7 @@ public class Scenario2ValidMembership {
                 node = node.getRight();
             }
         }
-        Collections.reverse(siblings); // 生成从叶子到根的讲解顺序。
+        Collections.reverse(siblings); // Match the proof's leaf-to-root order.
 
         byte[] current = new MerkleTree(event, index).getHash();
         System.out.println("Start: SHA256(0x00 | UTF8(event)) = " + HexFormat.of().formatHex(current));
@@ -76,7 +78,7 @@ public class Scenario2ValidMembership {
                     + ".." + sibling.getEndIndex() + "] is on the " + (siblingOnLeft ? "LEFT" : "RIGHT"));
             System.out.println("    Proof hash: " + HexFormat.of().formatHex(path.get(step)));
 
-            // 这段逐层计算用于打印视频中的过程，最终结论仍调用正式 Auditor。
+            // Print the calculation at this level. Auditor makes the final check below.
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update((byte) 0x01);
             digest.update(siblingOnLeft ? path.get(step) : current);

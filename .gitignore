@@ -24,11 +24,5 @@ tmp/
 target/
 *.class
 
-# Local development instructions and tool state
-AGENTS.md
-.codex/
-.claude/
-CLAUDE.md
-
 # Coverage execution data
 *.exec

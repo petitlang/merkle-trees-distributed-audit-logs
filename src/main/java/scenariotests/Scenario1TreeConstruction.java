@@ -1,3 +1,5 @@
+package scenariotests;
+
 import fr.isep.auditlog.LogServer;
 import fr.isep.auditlog.MerkleTree;
 
@@ -9,15 +11,14 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 
-/** 场景 1：八条记录建树，再用两条记录按公式核对。 */
+/** Builds an eight-event tree and checks a two-event root against a direct calculation. */
 public class Scenario1TreeConstruction {
     public static void main(String[] args) throws Exception {
         System.out.println("============================================================");
         System.out.println("SCENARIO 1 - TREE CONSTRUCTION AND A SMALL-LOG CHECK");
         System.out.println("============================================================");
 
-        // 第一步：读取实际的日志文件，一行对应一条记录。
-        Path ledger = Path.of("scenario-tests/ledgers/events8.txt");
+        Path ledger = Path.of("ledgers/events8.txt");
         List<String> events = Files.readAllLines(ledger, StandardCharsets.UTF_8);
         System.out.println("\n[1] Read the ledger: " + ledger);
         for (int i = 0; i < events.size(); i++) {
@@ -27,7 +28,6 @@ public class Scenario1TreeConstruction {
             throw new IllegalStateException("This scenario requires exactly 8 events.");
         }
 
-        // 第二步：调用项目里已有的建树方法，打印每个节点的范围和完整哈希。
         MerkleTree tree = MerkleTree.build(events);
         System.out.println("\n[2] Build the Merkle tree using MerkleTree.build(events)");
         System.out.println("  Leaf:   SHA256(0x00 | UTF8(event))");
@@ -35,7 +35,6 @@ public class Scenario1TreeConstruction {
         System.out.println("  Hashes below are displayed in hex; hashing uses raw bytes.");
         printTree(tree, "  ");
 
-        // 第三步：与文件服务器和独立算好的固定根哈希比较。
         LogServer server = new LogServer(ledger);
         String expectedRoot = "7dc0f08884fa7f18ba933c2d46d41f0de6246cdaff7d4808e675beea75e52cd8";
         System.out.println("\n[3] Compare the eight-event roots");
@@ -49,7 +48,7 @@ public class Scenario1TreeConstruction {
             throw new IllegalStateException("The eight-event root check failed.");
         }
 
-        // 第四步：不调用 MerkleTree 的哈希方法，直接展开两条记录的公式。
+        // Calculate the two-event root independently of the tree builder.
         System.out.println("\n[4] Check a small log by expanding the two-event formula");
         System.out.println("  Records: e1, e2");
         System.out.println("  UTF8(e1) = 6531; leaf input bytes = 00 65 31");
@@ -57,7 +56,7 @@ public class Scenario1TreeConstruction {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         digest.update((byte) 0x00);
         byte[] h1 = digest.digest("e1".getBytes(StandardCharsets.UTF_8));
-        // digest() 结束一次计算后会重置，因此这里可以继续计算第二片叶子。
+        // digest() resets the instance, so it can be reused for the second leaf.
         digest.update((byte) 0x00);
         byte[] h2 = digest.digest("e2".getBytes(StandardCharsets.UTF_8));
         digest.update((byte) 0x01);

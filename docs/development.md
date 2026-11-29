@@ -156,20 +156,16 @@ guide](testing-first-three.md) for formulas, commands, and screenshot guidance.
 
 ## Independent scenario programs for video recording
 
-The `scenario-tests/` directory contains three separate Java source-launcher
-programs for scenarios 1, 2, and 3. A PowerShell launcher compiles the current
-production classes into `target/scenario-tests/classes` and runs only the
-selected scenario. The programs use fixture ledgers and the existing public
-APIs. They print full trees and roots, an explicit two-event hash calculation,
+The five demo classes live in the `scenariotests` package under
+`src/main/java/scenariotests/`, with fixture ledgers in the root-level `ledgers/`
+directory. Run each class's `main` method in IntelliJ with the repository root
+as its working directory. The programs use the existing public APIs.
+They print full trees and roots, an explicit two-event hash calculation,
 and membership proofs with sibling direction and intermediate parent hashes.
 Final membership decisions use the production Auditor against fixed reference
 checkpoints. The tree used for trace labels is not passed to the Auditor.
 
-All three programs ran successfully on JDK 17.0.12 on 2026-11-24: scenario 1
-passed the eight-event and two-event checks; scenario 2 passed three memberships;
-scenario 3 passed three tree checks and nine memberships. Runtime transcripts
-are local ignored files under `target/scenario-tests/output/`. The production
-classes and the existing automated test suites were unchanged in this addition.
+Scenarios 4 and 5 use temporary ledger copies for append and tamper checks.
 
 ## Preserve empty appends after a trailing CR (2026-11-29)
 
@@ -186,3 +182,12 @@ that empty event and produced a different root.
 - Verification: all eight new examples passed. `mvn verify` passed all 166
   tests (63 Cucumber examples and 103 JUnit cases), and all five independent
   video scenarios passed without modifying their source ledgers.
+
+## Demo layout and English documentation (2026-11-29)
+
+The demo classes are now compiled by Maven and run directly in IntelliJ.
+This was a BLUE refactor of the demo layout and documentation.
+
+With JDK 17.0.18, the `@first-three` filter ran all 25 selected examples.
+`mvn -B -ntp clean verify` passed all 166 tests. All five demo classes also
+passed when run from the project root with `java -cp target/classes`.
