@@ -46,6 +46,10 @@ An empty file has size 0 and root `SHA256(empty bytes)`. It can receive its
 first event. It has no membership proofs; `genProof` follows the lab's domain
 1 <= oldSize <= currentSize. An empty append batch leaves the file untouched.
 
+If the existing file ends in a lone CR, append first completes that separator
+to CRLF. A new empty event then writes its own LF, so it remains a separate
+record after reopening the file.
+
 Appends validate the complete batch and build a candidate tree before writing.
 Only after a successful file append is that tree published. I/O errors are
 propagated; this is a classroom implementation, without crash-atomic writes

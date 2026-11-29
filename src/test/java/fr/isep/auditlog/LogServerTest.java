@@ -111,6 +111,32 @@ class LogServerTest {
                 new LogServer(ledger()).getRootHex());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"e1", "e1\n", "e1\r\n", "e1\r"})
+    void preservesEmptySingleAppendAcrossLineEndings(String content) throws IOException {
+        Files.writeString(ledger(), content, StandardCharsets.UTF_8);
+        LogServer server = new LogServer(ledger());
+        server.append("");
+
+        assertEquals(List.of("e1", ""), Files.readAllLines(ledger(), StandardCharsets.UTF_8));
+        LogServer reloaded = new LogServer(ledger());
+        assertEquals(2, reloaded.getSize());
+        assertArrayEquals(server.getRoot(), reloaded.getRoot());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"e1", "e1\n", "e1\r\n", "e1\r"})
+    void preservesEmptyLeadingBatchAcrossLineEndings(String content) throws IOException {
+        Files.writeString(ledger(), content, StandardCharsets.UTF_8);
+        LogServer server = new LogServer(ledger());
+        server.append(List.of("", "e3"));
+
+        assertEquals(List.of("e1", "", "e3"), Files.readAllLines(ledger(), StandardCharsets.UTF_8));
+        LogServer reloaded = new LogServer(ledger());
+        assertEquals(3, reloaded.getSize());
+        assertArrayEquals(server.getRoot(), reloaded.getRoot());
+    }
+
     @Test
     void preservesWhitespaceUnicodeAndBlankLines() throws IOException {
         List<String> expected = List.of("  e1  ", "", "\u7528\u6237\u767b\u5f55", "\ud83d\ude42", "");

@@ -21,7 +21,7 @@ public final class LogServer {
     private final Path ledger;
     private List<String> events;
     private MerkleTree tree;
-    private boolean lineTerminated;
+    private boolean needsLineFeed;
 
     /**
      * Loads an existing UTF-8 ledger, one event per line, without trimming or
@@ -43,8 +43,8 @@ public final class LogServer {
             this.tree = MerkleTree.build(events);
         }
 
-        // An append may need to insert a separator before the first new event.
-        this.lineTerminated = content.isEmpty() || content.endsWith("\n") || content.endsWith("\r");
+        // Finish an unterminated line, or complete a final CR before adding new records.
+        this.needsLineFeed = !content.isEmpty() && !content.endsWith("\n");
     }
 
     public int getSize() {
@@ -89,7 +89,7 @@ public final class LogServer {
         appendToLedger(batch);
         events = List.copyOf(updated);
         tree = updatedTree;
-        lineTerminated = true;
+        needsLineFeed = false;
     }
 
     private static List<String> validatedBatch(List<String> newEvents) {
@@ -104,8 +104,8 @@ public final class LogServer {
 
     private void appendToLedger(List<String> batch) throws IOException {
         StringBuilder text = new StringBuilder();
-        if (!lineTerminated) {
-            // A file ending in "e1" must become "e1\ne2\n", not "e1e2\n".
+        if (needsLineFeed) {
+            // A final CR must become CRLF before an empty event writes its own LF.
             text.append('\n');
         }
         for (String event : batch) {

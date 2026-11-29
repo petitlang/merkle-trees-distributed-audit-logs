@@ -170,3 +170,19 @@ passed the eight-event and two-event checks; scenario 2 passed three memberships
 scenario 3 passed three tree checks and nine memberships. Runtime transcripts
 are local ignored files under `target/scenario-tests/output/`. The production
 classes and the existing automated test suites were unchanged in this addition.
+
+## Preserve empty appends after a trailing CR (2026-11-29)
+
+The review found that appending an empty event after a lone CR merged the old
+CR with the new event's LF. The in-memory log grew, but reopening the file lost
+that empty event and produced a different root.
+
+- RED: eight regression examples checked single empty appends and batches
+  starting with an empty event, across LF, CRLF, CR, and unterminated inputs.
+  The two CR cases failed because the persisted record was missing.
+- GREEN: the `needsLineFeed` flag now requests a separator for any nonempty
+  file that does not end in LF. A trailing CR is completed to CRLF before new
+  events are written. Empty files and empty batches retain their behavior.
+- Verification: all eight new examples passed. `mvn verify` passed all 166
+  tests (63 Cucumber examples and 103 JUnit cases), and all five independent
+  video scenarios passed without modifying their source ledgers.
